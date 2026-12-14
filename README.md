@@ -4,9 +4,19 @@
 
 ## 安装与更新
 
-**当前版本 1.6** · Android 11 及以上 · 无需 Root
+Android 11 及以上 · 无需 Root
 
-[下载 1.6 安装包](https://raw.githubusercontent.com/fanzhu186/wechat-check/main/dist/wechat-check-1.6.apk) · [查看 SHA-256 校验值](https://raw.githubusercontent.com/fanzhu186/wechat-check/main/dist/wechat-check-1.6.apk.sha256)
+**[查看最新发布](https://github.com/fanzhu186/wechat-check/releases/latest)**　·　[下载 1.6 安装包](https://github.com/fanzhu186/wechat-check/releases/download/v1.6/wechat-check-1.6.apk)　·　[校验值](https://github.com/fanzhu186/wechat-check/releases/download/v1.6/wechat-check-1.6.apk.sha256)
+
+### 用 Obtainium 接收更新
+
+在已安装 Obtainium 的安卓手机上，[点此添加「群消息核对」](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22cn.local.wxcheck%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffanzhu186%2Fwechat-check%22%2C%22author%22%3A%22fanzhu186%22%2C%22name%22%3A%22%E7%BE%A4%E6%B6%88%E6%81%AF%E6%A0%B8%E5%AF%B9%22%7D)，核对包名 `cn.local.wxcheck` 后确认。若网页未能打开应用，在 Obtainium 的「添加应用」里粘贴下面的仓库地址即可。
+
+```text
+https://github.com/fanzhu186/wechat-check
+```
+
+由 Obtainium 联网检查更新。已经安装 1.6 的用户添加后无需重装。今后有新版时，可在 Obtainium 中按提示更新。
 
 更新会结束正在进行的测试，请先保存需要保留的临时图文。已有旧版时直接覆盖安装即可。如系统提示签名不一致，请停止安装，保留原应用和数据。
 
