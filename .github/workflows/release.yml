@@ -1,0 +1,49 @@
+name: 发布已签名的安装包
+on:
+  push:
+    branches: [main]
+    paths: ['dist/*.apk', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publish-apk
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: 校验文件、签名和版本
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=$(find dist -maxdepth 1 -type f -name 'wechat-check-*.apk' | sort -V | tail -1)
+          [[ "$apk" =~ ^dist/wechat-check-([0-9]+(\.[0-9]+)+)\.apk$ ]]
+          version="${BASH_REMATCH[1]}"
+          [[ -f "$apk.sha256" && ! -L "$apk.sha256" ]]
+          (cd dist && sha256sum "$(basename "$apk")") | cmp - "$apk.sha256"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          info=$("$signer" verify --print-certs "$apk")
+          grep -Fx 'Signer #1 certificate SHA-256 digest: a883d5df01dbd55a2a65cec04a7e4660406a1331bdc8fc21981c61c8203ea42e' <<<"$info"
+          pkg=$("$(dirname "$signer")/aapt" dump badging "$apk" | sed -n '1p')
+          [[ "$pkg" == "package: name='cn.local.wxcheck' "* ]]
+          [[ "$pkg" == *"versionName='$version'"* ]]
+          echo "APK=$apk" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: 发布正式版本
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "该版本已发布，保留现有文件。"
+            exit 0
+          fi
+          printf '支持 Android 11 及以上。覆盖安装前请保存需要保留的临时图文。\n\n[使用说明](https://github.com/%s/blob/%s/README.md)\n\nSHA-256 `%s`\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$(cut -d ' ' -f 1 "$APK.sha256")" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" "$APK" "$APK.sha256" --target "$GITHUB_SHA" --title "群消息核对 $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
