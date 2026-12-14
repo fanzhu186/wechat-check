@@ -23,15 +23,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          trap 'echo "Verification failed at line $LINENO"' ERR
           apk=$(find dist -maxdepth 1 -type f -name 'wechat-check-*.apk' | sort -V | tail -1)
           [[ "$apk" =~ ^dist/wechat-check-([0-9]+(\.[0-9]+)+)\.apk$ ]]
           version="${BASH_REMATCH[1]}"
           [[ -f "$apk.sha256" && ! -L "$apk.sha256" ]]
           (cd dist && sha256sum "$(basename "$apk")") | cmp - "$apk.sha256"
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          info=$("$signer" verify --print-certs "$apk")
-          grep -Fx 'Signer #1 certificate SHA-256 digest: a883d5df01dbd55a2a65cec04a7e4660406a1331bdc8fc21981c61c8203ea42e' <<<"$info"
+          echo "Checksum OK. Verifying $apk with $signer"
+          info=$("$signer" verify --verbose --print-certs-pem "$apk")
+          echo "APK signature verified"
+          [[ $(grep -c '^-----BEGIN CERTIFICATE-----' <<<"$info") == 1 ]]
+          fingerprint=$(openssl x509 -outform DER <<<"$info" | sha256sum | cut -d ' ' -f 1)
+          echo "Certificate SHA-256 $fingerprint"
+          [[ "$fingerprint" == 'a883d5df01dbd55a2a65cec04a7e4660406a1331bdc8fc21981c61c8203ea42e' ]]
           pkg=$("$(dirname "$signer")/aapt" dump badging "$apk" | sed -n '1p')
+          echo "$pkg"
           [[ "$pkg" == "package: name='cn.local.wxcheck' "* ]]
           [[ "$pkg" == *"versionName='$version'"* ]]
           echo "APK=$apk" >> "$GITHUB_ENV"
