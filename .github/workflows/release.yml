@@ -36,11 +36,21 @@ jobs:
           [[ $(grep -c '^-----BEGIN CERTIFICATE-----' <<<"$info") == 1 ]]
           fingerprint=$(openssl x509 -outform DER <<<"$info" | sha256sum | cut -d ' ' -f 1)
           echo "Certificate SHA-256 $fingerprint"
-          [[ "$fingerprint" == 'a883d5df01dbd55a2a65cec04a7e4660406a1331bdc8fc21981c61c8203ea42e' ]]
+          [[ "$fingerprint" == '1f0589fba736354a91a2de62a5e886e7d8e602e85d6e803ea61057cab3264764' ]]
           pkg=$("$(dirname "$signer")/aapt" dump badging "$apk" | sed -n '1p')
           echo "$pkg"
-          [[ "$pkg" == "package: name='cn.local.wxcheck' "* ]]
+          [[ "$pkg" == "package: name='cn.local.wxcheck.mobile' "* ]]
           [[ "$pkg" == *"versionName='$version'"* ]]
+          code=$(sed -n "s/.*versionCode='\\([0-9]*\\)'.*/\\1/p" <<<"$pkg")
+          [[ "$code" =~ ^[1-9][0-9]*$ && "$code" -ge 10 ]]
+          for prior in dist/wechat-check-*.apk; do
+            [[ "$prior" != "$apk" ]] || continue
+            [[ -f "$prior" && ! -L "$prior" ]]
+            old=$("$(dirname "$signer")/aapt" dump badging "$prior" | sed -n '1p')
+            [[ "$old" == "package: name='cn.local.wxcheck.mobile' "* ]] || continue
+            oldcode=$(sed -n "s/.*versionCode='\\([0-9]*\\)'.*/\\1/p" <<<"$old")
+            [[ "$oldcode" =~ ^[1-9][0-9]*$ && "$code" -gt "$oldcode" ]]
+          done
           echo "APK=$apk" >> "$GITHUB_ENV"
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: 发布正式版本
@@ -52,5 +62,5 @@ jobs:
             echo "该版本已发布，保留现有文件。"
             exit 0
           fi
-          printf '支持 Android 11 及以上。覆盖安装前请保存需要保留的临时图文。\n\n[使用说明](https://github.com/%s/blob/%s/README.md)\n\nSHA-256 `%s`\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$(cut -d ' ' -f 1 "$APK.sha256")" > "$RUNNER_TEMP/notes.md"
-          gh release create "v$VERSION" "$APK" "$APK.sha256" --target "$GITHUB_SHA" --title "群消息核对 $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          printf '支持 Android 11 及以上。包名 `cn.local.wxcheck.mobile`。\n\n从 1.9 起使用新版包名与签名。已安装 1.9 的用户可以在 Obtainium 中直接跟踪新版。1.7 与 1.8 试用版无法覆盖更新，本机历史不会自动迁移。请先保留需要的记录，再移除旧应用。\n\n[使用说明](https://github.com/%s/blob/%s/README.md)\n\nSHA-256 `%s`\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$(cut -d ' ' -f 1 "$APK.sha256")" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" "$APK" "$APK.sha256" --target "$GITHUB_SHA" --title "群消息核对·新版 $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
