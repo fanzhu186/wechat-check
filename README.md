@@ -2,17 +2,17 @@
 
 在安卓手机上核对微信群通知和自己导入的聊天记录，支持图片对照、按昵称统计和本机摘要。独立开发，与微信及腾讯无隶属关系。
 
-**[添加到 Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22cn.local.wxcheck.mobile%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffanzhu186%2Fwechat-check%22%2C%22author%22%3A%22fanzhu186%22%2C%22name%22%3A%22%E7%BE%A4%E6%B6%88%E6%81%AF%E6%A0%B8%E5%AF%B9%C2%B7%E6%96%B0%E7%89%88%22%7D)**　·　[最新版本](https://github.com/fanzhu186/wechat-check/releases/latest)　·　[下载 1.11 安装包](https://github.com/fanzhu186/wechat-check/releases/download/v1.11/wechat-check-1.11.apk)　·　[校验值](https://github.com/fanzhu186/wechat-check/releases/download/v1.11/wechat-check-1.11.apk.sha256)
+**[添加到 Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22cn.local.wxcheck.mobile%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffanzhu186%2Fwechat-check%22%2C%22author%22%3A%22fanzhu186%22%2C%22name%22%3A%22%E7%BE%A4%E6%B6%88%E6%81%AF%E6%A0%B8%E5%AF%B9%C2%B7%E6%96%B0%E7%89%88%22%7D)**　·　[最新版本](https://github.com/fanzhu186/wechat-check/releases/latest)　·　[下载 1.12 安装包](https://github.com/fanzhu186/wechat-check/releases/download/v1.12/wechat-check-1.12.apk)　·　[校验值](https://github.com/fanzhu186/wechat-check/releases/download/v1.12/wechat-check-1.12.apk.sha256)
 
 适用于 Android 11 及以上，无需 Root。应用不申请联网权限，更新由 Obtainium 检查。
 
-## 已安装 1.9 或 1.10
+## 已安装 1.9、1.10 或 1.11
 
-先结束正在进行的测试，保存需要的临时结果。在 Obtainium 中刷新「群消息核对·新版」，点「更新」即可。1.11 沿用 1.9 的包名、签名和通知监听服务，直接覆盖安装。安装后打开应用确认连接状态。
+先结束正在进行的测试，保存需要的临时结果。在 Obtainium 中刷新「群消息核对·新版」，点「更新」即可。1.12 沿用 1.9 的包名、签名和通知监听服务，直接覆盖安装。安装后打开应用确认连接状态。
 
 ## 从旧版切换
 
-从 1.9 起，本仓库发布「群消息核对·新版」，包名为 `cn.local.wxcheck.mobile`。1.7 和 1.8 试用版使用其他包名与签名，不能直接覆盖更新。已有 1.9 或 1.10 时请按上方方法更新。
+从 1.9 起，本仓库发布「群消息核对·新版」，包名为 `cn.local.wxcheck.mobile`。1.7 和 1.8 试用版使用其他包名与签名，不能直接覆盖更新。已有 1.9、1.10 或 1.11 时请按上方方法更新。
 
 1. 如果 Obtainium 里仍在跟踪旧包 `cn.local.wxcheck`，先移除旧的跟踪条目。保留手机上的应用和数据。
 2. [添加新版订阅](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22cn.local.wxcheck.mobile%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffanzhu186%2Fwechat-check%22%2C%22author%22%3A%22fanzhu186%22%2C%22name%22%3A%22%E7%BE%A4%E6%B6%88%E6%81%AF%E6%A0%B8%E5%AF%B9%C2%B7%E6%96%B0%E7%89%88%22%7D)，核对包名后确认。如果未跳转，在 Obtainium 的「添加应用」中粘贴下方仓库地址。
@@ -22,7 +22,16 @@
 https://github.com/fanzhu186/wechat-check
 ```
 
-## 1.11 通知重连与话题总结
+## 1.12 多群通知核对
+
+1. 输入 1 至 3 个完整群名，每行一个。建议先选一个活跃群和一个较安静的群，测试 2 小时。仅选择有权查看、能产生带正文通知的群。名称相同的群和联系人可能混淆，请排除同名会话。
+2. 点不同群卡片查看各自的原文、图片与讨论概览。每群独立计数和去重，最多 600 条通知候选。满额时仅停止该群，其他群继续。也可以点「仅停止当前群」或「停止所有群」。
+3. 从微信转发其中一个群同一时段的聊天记录，选择对应群并确认。多群测试中，成功导入才停止选中的群并替换该群对照文件。核对结果只适用于导入选段，不能据此计算其他时段的漏采率。应用不主动读取微信历史库。
+4. 「只看数字报告」按输入顺序显示各群编号，不写入群名、昵称、原文或图片。开始时可勾选保留最近一轮通知统计，默认关闭。
+
+为限制图片内存占用，单群测试最多预览 12 份通知附图、手动补录 8 张。两个群时每群分别为 6 份和 4 张，三个群时每群分别为 4 份和 2 张。
+
+## 通知重连与话题总结
 
 - **已授权但未连接**　打开应用后请在首页等待约 20 秒。若普通连接请求没有得到回调，Android 14 及以上会尝试重建本应用的监听连接，不改变系统通知使用权。Android 11 至 13 使用普通重连。若仍未连接，点「复制连接诊断」，可在不包含聊天内容的情况下反馈。系统回调决定最终连接状态。
 - **先试一个例子**　首页点「体验话题总结」，看看例会时间的更正和聚餐地点的不同意见。示例使用虚构对话，无需真实通知。
@@ -31,11 +40,11 @@ https://github.com/fanzhu186/wechat-check
 
 ## 长时测试与分时摘要
 
-1. 输入群名，选择 30 分钟、2 小时或 8 小时，确认后回桌面。默认 30 分钟。到时或达到 600 条通知候选会停止，也可手动停止。
+1. 输入群名，选择 30 分钟、2 小时或 8 小时，确认后回桌面。默认 30 分钟。到时所有群停止，可提前手动停止。
 2. 可在确认时勾选保留数字报告，默认关闭。仅在本机保存一份通知统计、时长和结束状态，每次勾选都会覆盖上一份。临时内容清空后，点首页的「查看已存数字报告」即可复制或删除。不保存群名、昵称、消息、图片或文件地址。
 3. 测试中点「查看分时摘要」可按半小时查看摘录、提问和待办线索。点「查看本段原文」核对图文，点「刷新摘要」纳入新消息。测试继续进行。按本机时间分段，最新在前，只列有记录的时段。导入文件后，摘要使用文件里的记录。
 
-停止后临时内容保留 30 分钟。系统结束进程会中断测试，未保存的内容随之丢失。已存报告若标有「未记录到结束」，表示只留下测试中途的统计。通知可能被合并、延迟或遗漏。
+各群临时内容会一起保留至全部停止 30 分钟后。系统结束进程会中断测试，未保存的内容随之丢失。已存报告若标有「未记录到结束」，表示只留下测试中途的统计。通知可能被合并、延迟或遗漏。
 
 ## 图文核对
 
@@ -51,4 +60,4 @@ https://github.com/fanzhu186/wechat-check
 
 - 新版包名 `cn.local.wxcheck.mobile`
 - 签名证书 SHA-256 `1f0589fba736354a91a2de62a5e886e7d8e602e85d6e803ea61057cab3264764`
-- 1.11 安装包 SHA-256 `5c8d5b95f1571d2d10e2e5e74547f08bbd243c12825731720f28d32191247eae`
+- 1.12 安装包 SHA-256 `81b0a660377242543b5d8d20fe9620be7255db0638159dd08f85d38cd3b73710`
